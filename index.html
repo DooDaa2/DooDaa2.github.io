@@ -69,6 +69,22 @@ h1 span{display:block}
 .hero p{font-size:clamp(18px,1.7vw,22px);line-height:1.4;max-width:34ch;margin-top:26px}
 .grab{cursor:grab}.grab:active{cursor:grabbing}
 .hero .open{font-size:17px;font-weight:600;max-width:38ch;margin-top:16px}
+.pairrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:22px;min-height:44px}
+#packet{font:600 14px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#panel{border:0;border-radius:26px;padding:30px;width:min(720px,calc(100vw - 32px));background:var(--card);color:var(--fg);box-shadow:0 30px 80px #0006}
+#panel::backdrop{background:#073642b3}
+#panel h2,#sender h2{font-size:clamp(28px,3.4vw,38px)}
+#panel .two{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:center;margin:22px 0}
+#code{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff}
+#panel ol,#sender ol{margin:0;padding-left:22px;display:grid;gap:12px}
+#panel .end{display:flex;justify-content:space-between;gap:16px;align-items:center}
+#pstat{font-weight:600}
+#sender{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--fg);overflow:auto;padding:36px var(--g);display:grid;align-content:center;gap:24px}
+#sender[hidden]{display:none}
+#sender .go{background:var(--cta);color:#15181f;font-size:20px;min-height:64px}
+#snum{font:900 clamp(90px,34vw,170px)/1 Anybody,"Arial Black",sans-serif;font-variant-numeric:tabular-nums}
+#sstat{font-weight:600;min-height:3.1em}
+@media(max-width:640px){#panel .two{grid-template-columns:minmax(0,1fr)}#code{max-width:250px}}
 #leg{aspect-ratio:1/.92}
 #trace{height:clamp(84px,14vh,130px)}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;padding-top:12px}#leg{aspect-ratio:1/.8;max-width:440px;margin:auto}.hero p{margin-top:16px}}
@@ -78,7 +94,8 @@ h1 span{display:block}
 <div class="hero">
 <div id="namebox"><h1 id="name" aria-label="Mahmoud Aly"><span>Mahmoud</span><span>Aly</span></h1>
 <p>I'm a software developer who likes it when code moves something real. Grab the foot and let go.</p>
-<p class="open">Open to junior developer roles in Alexandria, Cairo or remote.</p></div>
+<p class="open">Open to junior full-stack, backend, web and software roles in Alexandria, Cairo or remote.</p>
+<div class="pairrow"><button id="pair" class="go"></button><span id="packet"></span></div></div>
 <canvas id="leg" class="grab" tabindex="0" role="slider" aria-label="Bend the knee" aria-valuemin="0" aria-valuemax="125" aria-valuenow="90"></canvas>
 </div>
 <canvas id="trace" aria-hidden="true"></canvas>
@@ -320,7 +337,7 @@ h1 span{display:block}
 </style>
 <section id="contact"><div class="in">
 <h2 data-plug id="moves"><span>Let's build </span><span>something </span><span>that moves</span></h2>
-<p>I'm looking for junior software and web developer roles in Alexandria, Cairo or remote.</p>
+<p>I'm looking for a junior role in full-stack, backend, web or software development, in Alexandria, Cairo or remote.</p>
 <div class="row"><a id="mail" href="mailto:Mahmoudaly3003@gmail.com">Mahmoudaly3003@gmail.com</a><button id="copy" class="go">Copy email</button><a class="cv" href="Mahmoud_Aly_CV_web.pdf" download="Mahmoud_Aly_CV.pdf">Download CV</a></div>
 <div class="row"><a href="https://github.com/DooDaa2">GitHub</a><a href="https://www.linkedin.com/in/mahmoud-aly-756614238/">LinkedIn</a><a href="#top">Back to the knee</a></div>
 </div></section>
@@ -340,6 +357,8 @@ body,#top,#flexio,#storm,#money{background:var(--bg);color:var(--fg)}
 @media(hover:hover){#top nav a:hover,.row .cv:hover,.row .go:hover,#robot .demo .go:hover{background:var(--wire);color:var(--hov)}}
 </style>
 </main>
+<dialog id="panel" aria-labelledby="ptitle"><h2 id="ptitle">Bend your real knee</h2><div class="two"><div id="code"></div><ol><li>Scan this with your phone and tap Start.</li><li>Sit down and hold the phone flat on your shin, screen facing out, top edge towards your knee.</li><li>Bend and straighten your leg.</li></ol></div><p class="note">Your phone sends only the knee angle, through a public message server. It is the same kind of link Flexio uses.</p><div class="end" style="margin-top:20px"><p id="pstat" role="status"></p><button id="pclose">Close</button></div></dialog>
+<div id="sender" hidden><h2>Your phone is the sensor</h2><ol><li>Tap Start and allow motion access if your phone asks.</li><li>Sit down and hold the phone flat on your shin, screen facing out, top edge towards your knee.</li><li>Bend and straighten your leg.</li></ol><div id="snum" hidden>0°</div><button id="sgo" class="go">Start</button><button id="szero" hidden>My leg is straight, set 0°</button><p id="sstat" role="status"></p><p class="note">Only the knee angle is sent, through a public message server.</p></div>
 
 <script>
 {
@@ -400,8 +419,59 @@ const hero=new Knee($('#leg'),{damp:.7}),name=$('#name'),trace=[];
 const sizeName=()=>{name.style.height='';name.style.fontVariationSettings='"wdth" 150';name.style.fontSize='100px';const w=Math.max(...[...name.children].map(s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width}));name.style.fontSize=Math.min(170,$('#namebox').clientWidth/w*100)+'px';name.style.height=name.offsetHeight+'px'};
 sizeName();document.fonts?.ready.then(()=>{sizeName();layWire()});
 if(!calm){hero.a=4;hero.v=0}
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const phone={a:null,at:-1e9,mode:null},tilt=()=>performance.now()-phone.at<1500?phone.a:null;
+const mqtt=(url,sub,on)=>{const E=new TextEncoder(),D=new TextDecoder(),ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';let buf=new Uint8Array(0),ping,ended=false,ready=false;
+  const str=s=>{const b=E.encode(s);return[b.length>>8,b.length&255,...b]};
+  const send=(type,body)=>{if(ws.readyState!==1)return;const n=[];let l=body.length;do{let d=l%128;l=l>>7;if(l)d|=128;n.push(d)}while(l);ws.send(new Uint8Array([type,...n,...body]))};
+  const stop=()=>{if(ended)return;ended=true;clearInterval(ping);clearTimeout(slow);try{ws.close()}catch{}on.close?.()};
+  const slow=setTimeout(()=>{if(!ready)stop()},6000);
+  ws.onopen=()=>send(0x10,[...str('MQTT'),4,2,0,45,...str('knee'+Math.random().toString(36).slice(2,12))]);
+  ws.onclose=ws.onerror=stop;
+  ws.onmessage=e=>{const m=new Uint8Array(e.data),j=new Uint8Array(buf.length+m.length);j.set(buf);j.set(m,buf.length);buf=j;
+    for(;;){let i=1,l=0,k=0,d;do{if(i>=buf.length)return;d=buf[i++];l|=(d&127)<<k;k+=7}while(d&128);if(buf.length<i+l)return;const t=buf[0]>>4,b=buf.subarray(i,i+l);buf=buf.slice(i+l);
+      if(t===2){if(b[1])return stop();ready=true;clearTimeout(slow);if(sub)send(0x82,[0,1,...str(sub),0]);ping=setInterval(()=>send(0xc0,[]),20000);on.open?.()}
+      else if(t===3){const n=b[0]<<8|b[1];on.msg?.(D.decode(b.subarray(2+n)))}}};
+  return{pub:(topic,s)=>send(0x30,[...str(topic),...E.encode(s)]),stop:()=>{on.close=null;stop()}}};
+const qr=text=>{const bytes=[...new TextEncoder().encode(text)],DC=[19,34,55,80,108],EC=[7,10,15,20,26],v=DC.findIndex(n=>bytes.length<=n-2);if(v<0)return null;const n=21+v*4,bits=[],put8=(x,l)=>{for(let i=l-1;i>=0;i--)bits.push(x>>i&1)};
+  put8(4,4);put8(bytes.length,8);bytes.forEach(b=>put8(b,8));put8(0,4);const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join('').padEnd(8,'0'),2));for(let p=0;data.length<DC[v];p^=1)data.push(p?17:236);
+  const mul=(a,b)=>{let r=0;for(;b;b>>=1){if(b&1)r^=a;a=a<<1^(a&128?285:0)}return r};let gen=[1],root=1;for(let i=0;i<EC[v];i++){const g=[...gen,0];gen.forEach((c,j)=>g[j+1]^=mul(c,root));gen=g;root=mul(root,2)}
+  const rem=[...data,...Array(EC[v]).fill(0)];for(let i=0;i<data.length;i++){const f=rem[i];if(f)gen.forEach((c,j)=>rem[i+j]^=mul(c,f))}const all=[...data,...rem.slice(data.length)];
+  const M=Array.from({length:n},()=>Array(n).fill(null)),set=(x,y,b)=>{if(x>=0&&y>=0&&x<n&&y<n)M[y][x]=b?1:0};
+  for(const[a,b]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(a+x,b+y,d!==2&&d!==4)}
+  if(v){const c=n-7;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(c+x,c+y,Math.max(Math.abs(x),Math.abs(y))!==1)}
+  for(let i=8;i<n-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+  const F=[...'111011111000100'].map(Number);for(let i=0;i<15;i++){const b=F[i];if(i<6)set(i,8,b);else if(i===6)set(7,8,b);else if(i===7)set(8,8,b);else if(i===8)set(8,7,b);else set(8,14-i,b);if(i<7)set(8,n-1-i,b);else set(n-15+i,8,b)}set(8,n-8,1);
+  let k=0,up=true;for(let x=n-1;x>0;x-=2){if(x===6)x--;for(let q=0;q<n;q++){const y=up?n-1-q:q;for(const c of[x,x-1])if(M[y][c]===null){const b=all[k>>3]>>(7-(k&7))&1;k++;M[y][c]=(b||0)^((c+y)%2===0?1:0)}}up=!up}
+  let d='';M.forEach((r,y)=>r.forEach((b,x)=>{if(b)d+=`M${x+4} ${y+4}h1v1h-1z`}));return`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="QR code that opens the sensor page on your phone"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path fill="#073642" d="${d}"/></svg>`};
+const sensor=async cb=>{const O=window.DeviceOrientationEvent;if(!O)return'none';if(O.requestPermission){try{if(await O.requestPermission()!=='granted')return'denied'}catch{return'denied'}}
+  return new Promise(done=>{let ok=false;const h=e=>{if(e.beta==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;let a=Math.atan2(Math.sin(b),Math.cos(b)*Math.cos(g))*180/Math.PI;if(a<-90)a+=360;if(!ok){ok=true;done(()=>removeEventListener('deviceorientation',h))}cb(a)};addEventListener('deviceorientation',h);setTimeout(()=>{if(!ok){removeEventListener('deviceorientation',h);done('none')}},2000)})};
+const WHY={none:'No motion data from this browser. Try Chrome or Safari on a phone.',denied:'Motion access was not allowed. Reload the page and tap Allow.'};
+const pairBtn=$('#pair'),packet=$('#packet'),panel=$('#panel'),pstat=$('#pstat'),handheld=matchMedia('(hover:none) and (pointer:coarse)').matches;
+const join=/^#k=([01])([0-9a-f]{16})$/,topic=id=>`mahmoud-knee/${id}/angle`;
+pairBtn.textContent=handheld?'Tilt your phone instead':'Use your real knee';
+let link=null,off=null,room='';
+const unpair=()=>{link?.stop();link=null;if(off)off();off=null;phone.mode=null;phone.a=null;phone.at=-1e9;packet.textContent='';pairBtn.textContent=handheld?'Tilt your phone instead':'Use your real knee'};
+const read=s=>{let v;try{v=JSON.parse(s).knee}catch{return}if(typeof v!=='number'||!isFinite(v))return;phone.a=clamp(v,0,125);phone.at=performance.now();if(phone.mode!=='on'){phone.mode='on';pairBtn.textContent='Disconnect phone';if(panel.open)panel.close()}};
+const host=(b=0,again=0)=>{let opened=false;link=mqtt(BROKERS[b],topic(room),{open(){opened=true;if(panel.open){$('#code').innerHTML=qr(`${location.origin}${location.pathname}#k=${b}${room}`)||'';pstat.textContent='Waiting for your phone.'}},msg:read,
+  close(){link=null;if(opened||again){if(again<5)setTimeout(()=>{if(!link&&phone.mode)host(b,again+1)},1500);else unpair()}else if(b+1<BROKERS.length)host(b+1);else{pstat.textContent='Could not reach the message server. You can still drag the foot.';phone.mode=null}}})};
+pairBtn.onclick=async()=>{if(phone.mode==='on')return unpair();
+  if(handheld){packet.textContent='';const s=await sensor(a=>{phone.a=clamp(a,0,125);phone.at=Infinity});if(typeof s==='string'){packet.textContent=WHY[s];return}off=s;phone.mode='on';pairBtn.textContent='Stop tilting';return}
+  unpair();$('#code').innerHTML='';panel.showModal();if(!location.protocol.startsWith('http')){pstat.textContent='This works once the page is online.';return}
+  pstat.textContent='Connecting.';phone.mode='wait';room=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');host()};
+panel.addEventListener('close',()=>{if(phone.mode==='wait')unpair()});$('#pclose').onclick=()=>panel.close();
+setInterval(()=>{if(phone.mode==='on'){const a=tilt();packet.textContent=a==null?'Waiting for the phone.':handheld?`Knee at ${Math.round(a)}\u00b0`:`{"knee":${a.toFixed(1)}} arriving over MQTT`}},120);
+const who=location.hash.match(join);
+if(who){const box=$('#sender'),go=$('#sgo'),st=$('#sstat'),num=$('#snum');let raw=0,zero=0,net=null,tries=0;box.hidden=false;document.documentElement.style.overflow='hidden';$('main').inert=true;
+  const dial=()=>{let up=false;net=mqtt(BROKERS[who[1]],null,{open(){up=true;tries=0;st.textContent='Connected. Bend your knee and watch the other screen.'},close(){net=null;if(++tries<6){st.textContent='Connection lost. Trying again.';setTimeout(dial,1500)}else st.textContent='Could not connect. Scan the code again.'}})};
+  go.onclick=async()=>{go.disabled=true;const s=await sensor(a=>{raw=a});if(typeof s==='string'){go.disabled=false;st.textContent=WHY[s];return}
+    go.hidden=true;$('#szero').hidden=false;num.hidden=false;st.textContent='Connecting.';dial();navigator.wakeLock?.request('screen').catch(()=>{});
+    setInterval(()=>{if(document.hidden)return;const a=clamp(raw-zero,0,125);num.textContent=Math.round(a)+'\u00b0';net?.pub(topic(who[2]),JSON.stringify({knee:Math.round(a*10)/10}))},50)};
+  $('#szero').onclick=()=>{zero=raw;st.textContent='Straight leg set to 0\u00b0.'}}
+addEventListener('hashchange',()=>{if(join.test(location.hash))location.reload()});
+
 let wd=90;
-loop($('#top'),(dt,t)=>{hero.step(dt);hero.draw({seat:TH.fg,arc:TH.fg+'88',cloth:TH.cloth});
+loop($('#top'),(dt,t)=>{hero.auto=tilt();hero.step(dt);hero.draw({seat:TH.fg,arc:TH.fg+'88',cloth:TH.cloth});
   wd=lerp(wd,150-hero.a*.5,.25);name.style.fontVariationSettings=`"wdth" ${wd.toFixed(1)}`;
   const[g,w,h]=fit($('#trace')),r=hero.c.getBoundingClientRect(),sx=r.left+hero.pivot(r.width,r.height).x,n=Math.ceil(sx/3)+2;
   trace.unshift(clamp(hero.v/520,-1,1)*Math.cos(t*46));trace.length=Math.min(trace.length,n);
@@ -431,7 +501,7 @@ $$('#who button').slice(0,2).forEach((b,i)=>b.onclick=()=>{doc=!!i;screen()});
 $('#loose').onclick=e=>{knee.loose=!knee.loose;looseAt=performance.now();e.target.textContent=knee.loose?'Put the sensor back':'Pull off a sensor'};
 screen();
 loop(rig,dt=>{const now=performance.now(),bad=knee.loose&&now-looseAt>500,live=ses&&!ses.over,run=live&&!ses.pause&&!bad,m=live&&ses.x.m;
-  if(m==='Passive'){if(run)ses.ph=(ses.ph??Math.acos(clamp((knee.a-50)/40,-1,1)))+dt*1.1;knee.auto=ses.ph==null?null:50+40*Math.cos(ses.ph)}else if(m==='Stabilization'){const at45=45+ses.zero;if(knee.drag){ses.lock=null;knee.auto=null}else{if(ses.lock==null)ses.lock=knee.touched&&Math.abs(knee.a-at45)<12?at45:knee.a;knee.auto=ses.lock}}else knee.auto=null;
+  if(m==='Passive'){if(run)ses.ph=(ses.ph??Math.acos(clamp((knee.a-50)/40,-1,1)))+dt*1.1;knee.auto=ses.ph==null?null:50+40*Math.cos(ses.ph)}else if(m==='Stabilization'&&tilt()==null){const at45=45+ses.zero;if(knee.drag){ses.lock=null;knee.auto=null}else{if(ses.lock==null)ses.lock=knee.touched&&Math.abs(knee.a-at45)<12?at45:knee.a;knee.auto=ses.lock}}else knee.auto=tilt();
   knee.step(dt);knee.draw({seat:TH.fg,arc:TH.fg+'88',cloth:TH.cloth});
   if(live){const a=Math.max(0,knee.a-ses.zero),s=ses;
     if(run){s.time+=dt;s.max=Math.max(s.max,a);s.min=Math.min(s.min,a);if(m!=='Stabilization')reps(s,a,now);s.held=m==='Stabilization'&&Math.abs(a-45)<7?s.held+dt:0;if(seenAngles.push(a)>240)seenAngles.shift()}
